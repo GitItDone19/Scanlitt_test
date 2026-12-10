@@ -1,0 +1,30 @@
+{% extends "tournoi/base.html" %}
+
+{% block titre %}Matchs{% endblock %}
+
+{% block contenu %}
+<div class="row g-4">
+    <div class="col-md-4">
+        {% include "tournoi/formulaire.html" with titre="Nouveau match" bouton="Enregistrer le match" %}
+    </div>
+    <div class="col-md-8">
+        <h4>Matchs ({{ matchs|length }})</h4>
+        <table class="table table-striped bg-white shadow-sm text-center">
+            <thead>
+                <tr><th class="text-end">Domicile</th><th>Score</th><th class="text-start">Extérieur</th></tr>
+            </thead>
+            <tbody>
+                {% for match in matchs %}
+                    <tr>
+                        <td class="text-end">{{ match.equipe_domicile.nom }}</td>
+                        <td class="fw-bold">{{ match.buts_domicile }} - {{ match.buts_exterieur }}</td>
+                        <td class="text-start">{{ match.equipe_exterieur.nom }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-muted">Aucun match joué.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

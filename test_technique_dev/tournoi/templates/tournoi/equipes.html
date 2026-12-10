@@ -1,0 +1,30 @@
+{% extends "tournoi/base.html" %}
+
+{% block titre %}Équipes{% endblock %}
+
+{% block contenu %}
+<div class="row g-4">
+    <div class="col-md-4">
+        {% include "tournoi/formulaire.html" with titre="Nouvelle équipe" bouton="Créer l'équipe" %}
+    </div>
+    <div class="col-md-8">
+        <h4>Équipes ({{ equipes|length }})</h4>
+        <table class="table table-striped bg-white shadow-sm">
+            <thead>
+                <tr><th>Nom</th><th>Ville</th><th>Joueurs</th></tr>
+            </thead>
+            <tbody>
+                {% for equipe in equipes %}
+                    <tr>
+                        <td>{{ equipe.nom }}</td>
+                        <td>{{ equipe.ville }}</td>
+                        <td>{{ equipe.nombre_joueurs }} / {{ equipe.MAX_JOUEURS }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-muted">Aucune équipe pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

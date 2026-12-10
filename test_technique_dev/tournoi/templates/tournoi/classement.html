@@ -1,0 +1,32 @@
+{% extends "tournoi/base.html" %}
+
+{% block titre %}Classement{% endblock %}
+
+{% block contenu %}
+<h4>Classement</h4>
+<p class="text-muted">Victoire = 3 points, match nul = 1 point, défaite = 0 point. En cas d'égalité, l'équipe qui a marqué le plus de buts passe devant.</p>
+<table class="table table-striped bg-white shadow-sm text-center">
+    <thead class="table-success">
+        <tr>
+            <th>#</th>
+            <th class="text-start">Équipe</th>
+            <th>Points</th>
+            <th>Buts marqués</th>
+            <th>Buts reçus</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for equipe in equipes %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td class="text-start">{{ equipe.nom }}</td>
+                <td class="fw-bold">{{ equipe.points }}</td>
+                <td>{{ equipe.buts_marques }}</td>
+                <td>{{ equipe.buts_recus }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-muted">Aucune équipe pour le moment.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

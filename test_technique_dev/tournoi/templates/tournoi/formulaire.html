@@ -1,0 +1,21 @@
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">{{ titre }}</h5>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for erreur in form.non_field_errors %}
+                <div class="alert alert-danger py-2">{{ erreur }}</div>
+            {% endfor %}
+            {% for champ in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                    {{ champ }}
+                    {% for erreur in champ.errors %}
+                        <div class="text-danger small">{{ erreur }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-success w-100">{{ bouton }}</button>
+        </form>
+    </div>
+</div>

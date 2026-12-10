@@ -1,0 +1,46 @@
+{% extends "tournoi/base.html" %}
+
+{% block titre %}Joueurs{% endblock %}
+
+{% block contenu %}
+<div class="row g-4">
+    <div class="col-md-4">
+        {% include "tournoi/formulaire.html" with titre="Nouveau joueur" bouton="Ajouter le joueur" %}
+    </div>
+    <div class="col-md-8">
+        <h4>Joueurs ({{ joueurs|length }})</h4>
+        <form method="get" class="row g-2 mb-3">
+            <div class="col">
+                <input type="text" name="q" value="{{ recherche }}" class="form-control" placeholder="Nom du joueur ou de l'équipe">
+            </div>
+            <div class="col">
+                <select name="poste" class="form-select">
+                    <option value="">Tous les postes</option>
+                    {% for valeur, nom in postes %}
+                        <option value="{{ valeur }}" {% if valeur == poste %}selected{% endif %}>{{ nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-success">Rechercher</button>
+            </div>
+        </form>
+        <table class="table table-striped bg-white shadow-sm">
+            <thead>
+                <tr><th>Nom</th><th>Poste</th><th>Équipe</th></tr>
+            </thead>
+            <tbody>
+                {% for joueur in joueurs %}
+                    <tr>
+                        <td>{{ joueur.nom }}</td>
+                        <td>{{ joueur.poste }}</td>
+                        <td>{{ joueur.equipe.nom }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-muted">Aucun joueur trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
