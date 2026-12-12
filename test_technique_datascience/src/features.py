@@ -50,36 +50,54 @@ def new_elo(home_elo, away_elo, home_score, away_score, neutral):
     return home_elo + change, away_elo - change
 
 
-def build_features(df):
+def new_team_states():
     history = defaultdict(lambda: deque(maxlen=LAST_MATCHES))
     elo = defaultdict(lambda: START_ELO)
+    return history, elo
+
+
+def match_features(home, away, tournament, history, elo):
+    home_form = team_form(history[home])
+    away_form = team_form(history[away])
+    return {
+        "home_wins": home_form[0],
+        "home_draws": home_form[1],
+        "home_losses": home_form[2],
+        "home_scored_avg": home_form[3],
+        "home_conceded_avg": home_form[4],
+        "home_elo": elo[home],
+        "away_wins": away_form[0],
+        "away_draws": away_form[1],
+        "away_losses": away_form[2],
+        "away_scored_avg": away_form[3],
+        "away_conceded_avg": away_form[4],
+        "away_elo": elo[away],
+        "elo_diff": elo[home] - elo[away],
+        "tournament_type": tournament_type(tournament),
+    }
+
+
+def update_team_states(match, history, elo):
+    home, away = match.home_team, match.away_team
+    history[home].append((match.home_score, match.away_score))
+    history[away].append((match.away_score, match.home_score))
+    elo[home], elo[away] = new_elo(elo[home], elo[away], match.home_score, match.away_score, match.neutral)
+
+
+def final_team_states(df):
+    history, elo = new_team_states()
+    for match in df.itertuples():
+        update_team_states(match, history, elo)
+    return history, elo
+
+
+def build_features(df):
+    history, elo = new_team_states()
     rows = []
 
     for match in df.itertuples():
-        home, away = match.home_team, match.away_team
-        home_form = team_form(history[home])
-        away_form = team_form(history[away])
-
-        rows.append({
-            "home_wins": home_form[0],
-            "home_draws": home_form[1],
-            "home_losses": home_form[2],
-            "home_scored_avg": home_form[3],
-            "home_conceded_avg": home_form[4],
-            "home_elo": elo[home],
-            "away_wins": away_form[0],
-            "away_draws": away_form[1],
-            "away_losses": away_form[2],
-            "away_scored_avg": away_form[3],
-            "away_conceded_avg": away_form[4],
-            "away_elo": elo[away],
-            "elo_diff": elo[home] - elo[away],
-            "tournament_type": tournament_type(match.tournament),
-        })
-
-        history[home].append((match.home_score, match.away_score))
-        history[away].append((match.away_score, match.home_score))
-        elo[home], elo[away] = new_elo(elo[home], elo[away], match.home_score, match.away_score, match.neutral)
+        rows.append(match_features(match.home_team, match.away_team, match.tournament, history, elo))
+        update_team_states(match, history, elo)
 
     features = pd.DataFrame(rows, index=df.index)
     df = pd.concat([df, features], axis=1)

@@ -21,9 +21,18 @@ test_technique_datascience/
 │   ├── preprocessing.py          load and clean the data
 │   ├── features.py               team form and Elo rating, from past matches only
 │   ├── models.py                 date split, model pipelines, tuning, saving
-│   └── evaluation.py             scores, confusion matrix, feature importance
+│   ├── evaluation.py             scores, confusion matrix, feature importance
+│   ├── predict.py                MatchPredictor class used by the API and dashboard
+│   └── database.py               save matches to SQLite and run SQL queries
 ├── models/
 │   └── best_model.joblib         the best trained model
+├── tests/
+│   └── test_project.py           unit tests (preprocessing, features, SQL, API)
+├── pipeline.py                   automation: clean → features → train → evaluate → save
+├── api.py                        FastAPI prediction service
+├── dashboard.py                  Streamlit interactive dashboard
+├── Dockerfile
+├── docker-compose.yml
 ├── requirements.txt
 └── README.md
 ```
@@ -50,7 +59,7 @@ pip install -r requirements.txt
 
 Then download the dataset from Kaggle and put `results.csv` in the `data/` folder.
 
-## Run
+## Run the notebooks
 
 ```bash
 jupyter notebook
@@ -59,15 +68,112 @@ jupyter notebook
 Open the notebooks in the `notebooks/` folder and run them in order (01 to 04).
 Each notebook already contains its results and charts, so they can also be read without running them.
 
-The 4th notebook takes about 2 minutes (hyperparameter search) and saves the model in `models/best_model.joblib`.
+## Run the pipeline (automation)
 
-To reuse the saved model without training again:
+The pipeline script cleans the data, trains and tunes all models, prints the results, saves the best model and runs all SQL queries:
 
-```python
-from src.models import load_model
-
-model = load_model("models/best_model.joblib")
+```bash
+python pipeline.py
 ```
+
+It saves the cleaned data to `data/football.db` (SQLite) and the best model to `models/best_model.joblib`.
+
+## Run the API
+
+```bash
+uvicorn api:app --reload
+```
+
+The API will be available at `http://localhost:8000`.
+
+**List available teams:**
+
+```
+GET /teams
+```
+
+**Predict a match:**
+
+```
+POST /predict
+Content-Type: application/json
+
+{
+  "home_team": "France",
+  "away_team": "Brazil",
+  "tournament": "FIFA World Cup",
+  "neutral": false
+}
+```
+
+Response:
+
+```json
+{
+  "home_team": "France",
+  "away_team": "Brazil",
+  "tournament": "FIFA World Cup",
+  "neutral": false,
+  "probabilities": {
+    "home_win": 0.312,
+    "draw": 0.396,
+    "away_win": 0.292
+  }
+}
+```
+
+Interactive docs: `http://localhost:8000/docs`
+
+> **Note on draw probability:** the model uses balanced class weights during training to handle the fact that draws are less frequent than wins. This tends to slightly overestimate draw probability compared to real-world rates.
+
+## Run the dashboard
+
+```bash
+streamlit run dashboard.py
+```
+
+The dashboard opens at `http://localhost:8501` and has 4 tabs:
+
+- **Team statistics** — pick a team and a year range, see win/loss/draw charts and goals trend
+- **Compare teams** — select multiple teams and compare their win rates and goals
+- **Predict a match** — choose two teams and a competition, get win/draw/loss probabilities
+- **SQL queries** — 4 pre-built queries on the SQLite database with results shown inline
+
+## Run the tests
+
+```bash
+pytest tests/
+```
+
+9 tests covering: data cleaning, feature engineering, SQL queries and all API endpoints.
+
+## Deploy with Docker
+
+Build and start both services (API + dashboard):
+
+```bash
+docker compose up --build
+```
+
+- API: `http://localhost:8000`
+- Dashboard: `http://localhost:8501`
+
+Stop:
+
+```bash
+docker compose down
+```
+
+## SQL queries
+
+The database (`data/football.db`) is created automatically by the pipeline or when opening the SQL tab in the dashboard.
+
+| Query | Description |
+|---|---|
+| Teams with the most wins | Top teams by total number of wins |
+| Average goals per match by decade | Goals trend across decades |
+| Results on home ground and neutral ground | Win/draw/loss rates by venue type |
+| Tournaments with the most goals per match | Competitions with 100+ matches, sorted by goals/match |
 
 ## How the prediction works
 
